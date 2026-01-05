@@ -8,3 +8,5 @@ tensorboard_3d
 screenshots
 __pycache__
 data
+submodules/lanczos-resampling/FastLanczos.egg-info/
+submodules/simple-knn/simple_knn.egg-info/

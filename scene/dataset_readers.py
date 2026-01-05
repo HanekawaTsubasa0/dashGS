@@ -142,7 +142,7 @@ def storePly(path, xyz, rgb):
     ply_data = PlyData([vertex_element])
     ply_data.write(path)
 
-def readColmapSceneInfo(path, images, depths, eval, train_test_exp, llffhold=8):
+def readColmapSceneInfo(path, images, depths, eval, train_test_exp, llffhold=8,camera_list_file=None):
     try:
         cameras_extrinsic_file = os.path.join(path, "sparse/0", "images.bin")
         cameras_intrinsic_file = os.path.join(path, "sparse/0", "cameras.bin")
@@ -190,6 +190,19 @@ def readColmapSceneInfo(path, images, depths, eval, train_test_exp, llffhold=8):
     else:
         test_cam_names_list = []
 
+    # 筛选前打印相机数量
+    print(f"Cameras before filtering(筛选前相机数量): {len(cam_extrinsics)}")
+    
+     # ==== 这里做筛选 ====
+    if camera_list_file is not None:
+        with open(camera_list_file, "r") as f:
+            target_names = set(line.strip() for line in f.readlines())
+        cam_extrinsics = {k: v for k, v in cam_extrinsics.items() if v.name in target_names}
+    # ====================
+
+    # 筛选后打印相机数量
+    print(f"Cameras after filtering(筛后前相机数量): {len(cam_extrinsics)}")
+    
     reading_dir = "images" if images == None else images
     cam_infos_unsorted = readColmapCameras(
         cam_extrinsics=cam_extrinsics, cam_intrinsics=cam_intrinsics, depths_params=depths_params,
@@ -208,9 +221,9 @@ def readColmapSceneInfo(path, images, depths, eval, train_test_exp, llffhold=8):
     if not os.path.exists(ply_path):
         print("Converting point3d.bin to .ply, will happen only the first time you open the scene.")
         try:
-            xyz, rgb, _ = read_points3D_binary(bin_path)
+            xyz, rgb, _ = read_points3D_binary(bin_path,cam_extrinsics)
         except:
-            xyz, rgb, _ = read_points3D_text(txt_path)
+            xyz, rgb, _ = read_points3D_text(txt_path,cam_extrinsics)
         storePly(ply_path, xyz, rgb)
     try:
         pcd = fetchPly(ply_path)

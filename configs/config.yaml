@@ -1,0 +1,21 @@
+# configs/hangdian.yaml
+train_blocks:
+  block_dim: [4, 2]     # 分块信息
+  threshold: 0.05       # camera_list 可见性阈值
+  model_path: ./output/city_all_blocks/
+
+train_dash_blocks:
+  data_device: "cpu" 
+  source_path: /data1/whx/bridge22_2
+  images: /data1/whx/bridge22_2/images_2.0
+  
+  optimizer_type: "sparse_adam"
+  sh_degree: 2
+  iterations: 30000
+  resolution: 1
+  # bs: 2
+  #pixel: true
+  #random: true
+  # dash: true
+  #disable_viewer: true
+  #quiet: false
